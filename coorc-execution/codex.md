@@ -1,6 +1,6 @@
 # Codex CLI Reference
 
-Invocation patterns for when Codex fills the executor or reviewer role. Codex runs via `codex exec --full-auto` which executes non-interactively.
+Invocation patterns for when Codex fills the executor role. Codex runs via `codex exec --full-auto` which executes non-interactively.
 
 ## Invocation Flags
 
@@ -27,7 +27,7 @@ This is equivalent to `--sandbox workspace-write`. No additional configuration n
 
 | Flag | When to use |
 |------|-------------|
-| `--json` | Emit all events as JSONL to stdout (not just the final message) |
+| `--json` | Emit all events as JSONL to stdout. Avoid by default — pollutes orchestrator context. Without it, only the final message goes to stdout |
 | `--color never` | Strip ANSI codes for clean programmatic parsing |
 | `-C <dir>` | Set working directory (if orchestrator's cwd differs from project root) |
 | `-o <file>` | Write final message to a file |
@@ -66,28 +66,7 @@ EOF
 )"
 ```
 
-## Codex as Reviewer
-
-```bash
-codex exec --full-auto "$(cat <<'EOF'
-Review the recent changes in this repository.
-Context: .agent/collab/{task-slug}/CONTEXT.md
-Task brief: .agent/collab/{task-slug}/tasks/{nn}-{name}.md
-Implementation notes: .agent/collab/{task-slug}/notes/{nn}-{name}.md
-
-Evaluate:
-- Correctness and edge cases
-- Code quality and maintainability
-- Whether interfaces are well-designed for consumers
-
-Write a concise review (PASS/FAIL with bullet points) to stdout.
-EOF
-)"
-```
-
 ## Failure Handling
 
 - On failure or timeout: retry the same prompt once
 - If it fails again: flag the user
-- On review failure: dispatch Codex to fix the specific issues cited in review
-- Max 2 fix attempts before flagging the user

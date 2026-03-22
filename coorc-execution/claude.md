@@ -9,7 +9,6 @@ claude -p \
   --dangerously-skip-permissions \
   --bare \
   --no-session-persistence \
-  --output-format json \
   "prompt here"
 ```
 
@@ -19,7 +18,6 @@ claude -p \
 | `--dangerously-skip-permissions` | Full autonomy — no tool approval prompts that would hang in headless mode |
 | `--bare` | Strips CLAUDE.md, hooks, plugins, auto-memory, and skill discovery. Makes the executor deterministic — it only knows what the prompt and workspace files tell it |
 | `--no-session-persistence` | Ephemeral — no disk state from executor sessions |
-| `--output-format json` | Machine-parseable output for the orchestrator to read |
 
 ### Optional Flags
 
@@ -56,7 +54,6 @@ claude -p \
   --dangerously-skip-permissions \
   --bare \
   --no-session-persistence \
-  --output-format json \
   --settings .agent/claude-settings.json \
   "prompt here"
 ```
@@ -78,7 +75,6 @@ claude -p \
   --dangerously-skip-permissions \
   --bare \
   --no-session-persistence \
-  --output-format json \
   "$(cat <<'EOF'
 Read .agent/collab/{task-slug}/CONTEXT.md for project context.
 Read .agent/collab/{task-slug}/tasks/{nn}-{name}.md for your specific task.
@@ -104,13 +100,6 @@ Keep notes concise — bullet points, no prose.
 EOF
 )"
 ```
-
-## Review
-
-UI tasks only need orchestrator review — no external reviewer. The orchestrator reads `git diff` and evaluates:
-- Does it match the task brief?
-- Does it correctly consume the interfaces from logic tasks?
-- No reinvented logic or duplicated state management
 
 ## Failure Handling
 

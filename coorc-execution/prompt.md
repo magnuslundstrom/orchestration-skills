@@ -71,30 +71,14 @@ Keep notes concise — bullet points, no prose.
 
 ## STATUS.md Format
 
-Maintained by the orchestrator. Updated after each review consensus.
+Maintained by the orchestrator. Updated after execution and review.
 
 ```md
-| Task | Type | Executor | Status | Consensus |
-|------|------|----------|--------|-----------|
-| 01-auth-service | logic | codex | done | pass |
-| 02-api-endpoints | logic | codex | in-progress | — |
-| 03-dashboard-ui | ui | claude | pending | — |
+| Task | Type | Executor | Status |
+|------|------|----------|--------|
+| 01-auth-service | logic | codex | done |
+| 02-api-endpoints | logic | codex | executed |
+| 03-dashboard-ui | ui | claude | pending |
 ```
 
-## Review Protocol
-
-After each logic task, the orchestrator runs a two-reviewer consensus:
-
-**Reviewer 1 (orchestrator):** Read `git diff` and evaluate:
-- Does it match the task brief?
-- Code quality, correctness, no obvious bugs
-- Interfaces are clean for downstream consumers
-
-**Reviewer 2 (external):** A separate CLI session reviews the same changes independently.
-
-**Consensus:**
-- Both pass → orchestrator updates `STATUS.md` to `done`, proceed to next task
-- Either fails → dispatch executor to fix the specific issues, re-review
-- After 2 fix attempts, flag the user
-
-UI tasks only need orchestrator review — no external reviewer.
+Statuses: `pending` → `in-progress` → `executed` → `done` (after review passes via coorc-review).
