@@ -1,37 +1,43 @@
 # Orchestration Skills
 
-A skill collection for Claude Code that orchestrates multi-agent collaboration between Claude and OpenAI Codex CLI.
+A skill collection for Claude Code that orchestrates multi-agent collaboration using role-based primitives.
 
 ## Philosophy
 
-Use the right model for the right job. Claude orchestrates, plans, and handles UI. Codex writes logic and backend code. Both review each other's work.
+Define roles, not tools. The system uses three primitives — **orchestrator**, **executor**, **reviewer** — and maps them to the best available tool for each task type. Swap out a tool without rewriting the workflow.
 
-## Agent Roles
+## Roles
 
-| Role | Agent | Model |
-|------|-------|-------|
-| Orchestrator | Claude | Opus |
-| Planning | Claude | Opus |
-| Logic / Backend | Codex | GPT |
-| Frontend state / hooks / utils | Codex | GPT |
-| UI markup / styling | Claude subagent | Opus |
-| Code review | Both (consensus) | GPT + Opus |
+| Role | Responsibility |
+|------|---------------|
+| Orchestrator | Breaks down work, writes briefs, tracks status, coordinates handoffs |
+| Executor | Implements code based on briefs, writes notes back |
+| Reviewer | Evaluates output against the brief |
+
+## Default Role Mapping
+
+| Task Type | Executor | Reviewer(s) |
+|-----------|----------|-------------|
+| Logic (backend, hooks, stores, utils, state, data) | Codex CLI (`codex exec --full-auto`) | Claude + Codex (consensus) |
+| UI (markup, styling, wiring interfaces) | Claude subagent | Orchestrator only |
+
+The orchestrator is always Claude (this session).
 
 ## Key Concepts
 
-- **Logic model = GPT**: All non-UI code goes through Codex (`codex exec --full-auto`). Backend, API calls, stores, hooks, utilities, state management.
-- **UI model = Claude**: Component markup, styling, and wiring up interfaces that Codex exposed. Claude is trusted here — no Codex review needed.
-- **Review consensus**: After each logic task, both Claude and a separate Codex review session evaluate the code. Both must pass. Max 2 fix attempts before flagging the user.
-- **TDD by default**: Codex is instructed to use test-driven development for all logic tasks. Tests verify behavior through public interfaces, not implementation details.
-- **Shared workspace**: `.agent/collab/{feature-slug}/` in the project root provides structured communication between agents. Claude writes context and task briefs, Codex writes notes back.
-- **No context loss**: Claude holds all context across tasks. Each Codex session gets a self-contained brief — Codex doesn't need memory between calls.
-- **Autonomous execution**: Once triggered, Claude executes all tasks without asking for approval between steps. The user reviews the final output.
+- **Roles over tools**: Workflow references orchestrator/executor/reviewer — tool-specific commands live only in invocation templates
+- **Interface-first**: Logic executor exposes interfaces first, UI executor consumes them — never the reverse
+- **Review consensus**: After each logic task, both the orchestrator and an external reviewer evaluate. Both must pass. Max 2 fix attempts before flagging the user
+- **TDD by default**: Logic executor uses test-driven development. Tests verify behavior through public interfaces
+- **Shared workspace**: `.agent/collab/{feature-slug}/` provides structured communication. Orchestrator writes briefs, executor writes notes back
+- **Orchestrator as memory**: Executors may not persist context between sessions. The orchestrator ensures continuity through written briefs and notes
+- **Autonomous execution**: Once triggered, the orchestrator executes all tasks without asking for approval between steps
 
 ## Skills
 
 | Skill | Trigger | Purpose |
 |-------|---------|---------|
-| `orchestrate-execution` | "orchestrate this", "use codex", "codex mode" | Execute an existing plan using Codex for logic and Claude for UI |
+| `orchestrate-execution` | "coorc", "orchestrate this", "execute this" | Execute an existing plan using role-based multi-agent orchestration |
 | `orchestrate-planning` | *(coming soon)* | Collaborative planning before execution |
 
 ## Setup
